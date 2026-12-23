@@ -3,7 +3,7 @@
 **LaMovie TV** is a free, open-source native Android TV app for browsing and streaming the lamovie.org catalog. Download the latest **LaMovie TV APK** for Android TV from GitHub Releases — no login or account required, with local favorites and a fast TV-friendly interface.
 
 - **Download latest release:** https://github.com/LHesiquio/lamovietv/releases/latest
-- **Direct APK download (v1.1.0):** https://github.com/LHesiquio/lamovietv/releases/download/v1.1.0/LaMovieTV-v1.1.0.apk
+- **Direct APK download (v1.2.0):** https://github.com/LHesiquio/lamovietv/releases/download/v1.2.0/LaMovieTV-v1.2.0.apk
 - **Source code:** https://github.com/LHesiquio/lamovietv
 - **License:** MIT (open source)
 
@@ -13,7 +13,7 @@ LaMovie TV is an unofficial Android TV client inspired by the lamovie.org interf
 
 ## Download and install LaMovie TV APK on Android TV
 
-1. Download **LaMovieTV-v1.1.0.apk** from the [Releases page](https://github.com/LHesiquio/lamovietv/releases/latest).
+1. Download **LaMovieTV-v1.2.0.apk** from the [Releases page](https://github.com/LHesiquio/lamovietv/releases/latest).
 2. On your Android TV or Android device, enable **Install unknown apps** for your file manager/browser.
 3. Open the downloaded APK and install **LaMovie TV**.
 4. Launch the app from your Android TV launcher and enjoy.
@@ -23,14 +23,14 @@ Requirements: **Android 7.0 (API 24) or newer**, designed for Android TV (landsc
 You can also install via ADB:
 
 ```bash
-adb install -r LaMovieTV-v1.1.0.apk
+adb install -r LaMovieTV-v1.2.0.apk
 ```
 
 For a real TV with network debugging enabled:
 
 ```bash
 adb connect <tv-ip>:5555
-adb install -r LaMovieTV-v1.1.0.apk
+adb install -r LaMovieTV-v1.2.0.apk
 ```
 
 ## Features
