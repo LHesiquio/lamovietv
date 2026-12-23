@@ -55,6 +55,11 @@ class PlayerActivity : AppCompatActivity() {
     private var index = 0
     private var exo: ExoPlayer? = null
     private var resumePosMs = 0L
+    private var mediaId = -1
+    private var mediaType = "movies"
+    private var episodes: List<EpisodeItem> = emptyList()
+    private var episodeIndex = -1
+    private var ended = false
 
     private enum class Mode { RESOLVING, NATIVE, WEB, FAILED }
     @Volatile private var mode = Mode.RESOLVING
@@ -62,6 +67,15 @@ class PlayerActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private val handler = Handler(Looper.getMainLooper())
+
+    private val saveProgressRunnable = object : Runnable {
+        override fun run() {
+            if (mode == Mode.NATIVE) {
+                saveCurrentProgress()
+                handler.postDelayed(this, SAVE_INTERVAL_MS)
+            }
+        }
+    }
 
     // web-fallback state (old WebView player kept as safety net)
     @Volatile private var webAttempt = 0
@@ -81,6 +95,9 @@ class PlayerActivity : AppCompatActivity() {
         private const val PAGE_TIMEOUT_MS = 12_000L
         private const val RESOLVE_TIMEOUT_MS = 15_000L
         private const val PROGRESSIVE_GRACE_MS = 1_200L
+        private const val SAVE_INTERVAL_MS = 5_000L
+        private const val MIN_RESUME_MS = 10_000L
+        private const val END_MARGIN_MS = 30_000L
 
         // urls matching these are usually ads/pre-rolls, not the movie
         private val AD_MARKERS = listOf(
@@ -119,6 +136,10 @@ class PlayerActivity : AppCompatActivity() {
 
         val postId = intent.getIntExtra("postId", -1)
         val type = intent.getStringExtra("type") ?: "movies"
+        mediaId = postId
+        mediaType = type
+        episodes = readEpisodes()
+        episodeIndex = intent.getIntExtra("episodeIndex", -1)
 
         loading = findViewById(R.id.loading)
         message = findViewById(R.id.playerMessage)
@@ -232,6 +253,10 @@ class PlayerActivity : AppCompatActivity() {
         loadEmbeds(postId, type)
     }
 
+    @Suppress("DEPRECATION", "UNCHECKED_CAST")
+    private fun readEpisodes(): List<EpisodeItem> =
+        (intent.getSerializableExtra("episodes") as? ArrayList<EpisodeItem>) ?: emptyList()
+
     private fun emptyResponse(mime: String): WebResourceResponse =
         WebResourceResponse(mime, null, 200, "OK", mapOf("Access-Control-Allow-Origin" to "*"), ByteArrayInputStream(ByteArray(0)))
 
@@ -249,6 +274,10 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun loadEmbeds(postId: Int, type: String) {
+        mediaId = postId
+        mediaType = type
+        ended = false
+        resumePosMs = loadResume(type, postId)
         loading.visibility = View.VISIBLE
         message.visibility = View.GONE
         lifecycleScope.launch {
@@ -448,6 +477,24 @@ class PlayerActivity : AppCompatActivity() {
                 Log.w(TAG, "native playback error: ${error.errorCodeName} ${error.cause?.javaClass?.simpleName}")
                 if (mode == Mode.NATIVE) handler.post { if (mode == Mode.NATIVE) advanceEmbed() }
             }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (mode != Mode.NATIVE) return
+                when (playbackState) {
+                    Player.STATE_READY -> {
+                        if (resumePosMs > 0) {
+                            val dur = player.duration
+                            if (dur > 0 && resumePosMs >= dur - END_MARGIN_MS) {
+                                // saved position is basically the end: treat as finished, start over
+                                PlaybackProgress.clear(this@PlayerActivity, mediaType, mediaId)
+                                player.seekTo(0L)
+                            }
+                            resumePosMs = 0L
+                        }
+                    }
+                    Player.STATE_ENDED -> onMediaEnded()
+                }
+            }
         })
 
         val item = MediaItem.Builder().setUri(url).apply {
@@ -457,9 +504,48 @@ class PlayerActivity : AppCompatActivity() {
         if (resumePosMs > 0) player.seekTo(resumePosMs)
         player.prepare()
         player.playWhenReady = true
+
+        handler.removeCallbacks(saveProgressRunnable)
+        handler.postDelayed(saveProgressRunnable, SAVE_INTERVAL_MS)
+    }
+
+    private fun loadResume(type: String, id: Int): Long {
+        val pos = PlaybackProgress.get(this, type, id)
+        return if (pos >= MIN_RESUME_MS) pos else 0L
+    }
+
+    private fun saveCurrentProgress() {
+        if (mode != Mode.NATIVE) return
+        val player = exo ?: return
+        if (mediaId <= 0) return
+        val pos = player.currentPosition
+        val dur = player.duration
+        if (pos < MIN_RESUME_MS) return
+        if (dur > 0 && pos >= dur - END_MARGIN_MS) {
+            PlaybackProgress.clear(this, mediaType, mediaId)
+        } else {
+            PlaybackProgress.save(this, mediaType, mediaId, pos)
+        }
+    }
+
+    private fun onMediaEnded() {
+        if (ended) return
+        ended = true
+        PlaybackProgress.clear(this, mediaType, mediaId)
+        if (mediaType == "episodes" && episodeIndex >= 0 && episodeIndex + 1 < episodes.size) {
+            episodeIndex++
+            val next = episodes[episodeIndex]
+            Log.d(TAG, "auto-playing next episode id=${next.id} (${episodeIndex + 1}/${episodes.size})")
+            releaseNative()
+            mode = Mode.RESOLVING
+            loadEmbeds(next.id, "episodes")
+        } else if (mediaType == "episodes") {
+            finish()
+        }
     }
 
     private fun releaseNative() {
+        handler.removeCallbacks(saveProgressRunnable)
         exo?.let { p ->
             playerView.player = null
             p.release()
@@ -567,6 +653,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        saveCurrentProgress()
         webView.onPause()
         exo?.pause()
     }
@@ -577,6 +664,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        saveCurrentProgress()
         handler.removeCallbacksAndMessages(null)
         releaseNative()
         // cap cache growth: clear webview cache when leaving player

@@ -169,10 +169,12 @@ class DetailActivity : AppCompatActivity() {
     private fun renderEpisodes(eps: List<EpisodeItem>) {
         episodesList.removeAllViews()
         val inflater = LayoutInflater.from(this)
-        for (ep in eps) {
+        for ((idx, ep) in eps.withIndex()) {
             val v = inflater.inflate(R.layout.item_episode, episodesList, false)
             v.findViewById<TextView>(R.id.epTitle).text = "T${ep.season} E${ep.episode} - ${ep.title}"
-            v.setOnClickListener { play(item.id, "episodes", "T${ep.season}E${ep.episode} - ${item.title}", ep.id) }
+            v.setOnClickListener {
+                play(ep.id, "episodes", "T${ep.season}E${ep.episode} - ${item.title}", ep.id, eps, idx)
+            }
             episodesList.addView(v)
         }
     }
@@ -207,11 +209,18 @@ class DetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun play(postId: Int, type: String, title: String, idForPlayer: Int) {
+    private fun play(
+        postId: Int, type: String, title: String, idForPlayer: Int,
+        episodes: List<EpisodeItem>? = null, episodeIndex: Int = -1
+    ) {
         val i = Intent(this, PlayerActivity::class.java)
         i.putExtra("postId", idForPlayer)
         i.putExtra("type", type)
         i.putExtra("title", title)
+        if (episodes != null) {
+            i.putExtra("episodes", ArrayList(episodes))
+            i.putExtra("episodeIndex", episodeIndex)
+        }
         startActivity(i)
     }
 }

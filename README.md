@@ -41,6 +41,8 @@ adb install -r LaMovieTV-v1.0.0.apk
 - **Search**: find movies, series and anime by title (minimum 3 characters, paginated).
 - **Detail screen** with poster, backdrop, original title, metadata (release date, genres, rating, votes, runtime, languages), overview, and seasons/episodes for series and anime.
 - **Native playback** with ExoPlayer/Media3 (HLS/MP4 at the highest available quality): a hidden WebView resolves the embed stream and ExoPlayer plays it fullscreen; if no embed can be resolved, it falls back to the WebView player.
+- **Auto-play next episode**: when an episode ends, the next episode of the loaded season is resolved and played automatically.
+- **Resume playback**: the current minute of a movie or episode is saved automatically and restored when you open it again (native playback; not available in the WebView fallback).
 - **Local favorites** stored on the device (SharedPreferences).
 - **Bounded cache**: Coil/OkHttp image and HTTP caches have size caps, and the WebView cache is cleared when leaving the player. "Clear cache" button in Settings.
 - **Self-updating endpoints**: bundled `endpoints.json` (version 2) plus a downloadable override ("Update endpoints" button); the override is only used when its version is >= the bundled one. The "Check for app update" button opens the latest GitHub release.
