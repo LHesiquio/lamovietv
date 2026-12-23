@@ -1,41 +1,41 @@
 # LaMovie TV (Android TV)
 
-App nativa Android TV no oficial para explorar y reproducir el catálogo de lamovie.org. Sin login/registro; favoritos guardados localmente.
+Unofficial native Android TV app for browsing and streaming the lamovie.org catalog. No login/sign-up; favorites are stored locally.
 
-## Qué hace
-- **Inicio estilo lamovie.org**: sidebar con navegación (Inicio, Películas, Series, Animes, Próximamente, Favoritos), header con logo, buscador y acceso a Ajustes, hero con slider destacado + miniaturas y filas por sección (Películas recién añadidas, Series recién añadidas, Series actualizadas, Animes recién añadidos, Próximamente). Cada fila pagina de 21 en 21 al desplazarse.
-- **Tarjetas** con clasificación, idiomas, badge TMDB + rating, año, título y título original. Mantener pulsado (o tecla MENÚ) alterna favorito.
-- **Películas / Series / Animes / Próximamente**: cuadrícula paginada (21 por página).
-- **Búsqueda** (>=3 letras, paginada).
-- **Detalle** con póster, backdrop, título original, metadatos (fecha, géneros, rating, votos, duración, idiomas), sinopsis y episodios/temporadas para series y animes.
-- **Reproducción nativa** con ExoPlayer/Media3 (HLS/MP4 a la máxima calidad disponible): un WebView oculto resuelve el stream del embed y ExoPlayer lo reproduce en pantalla completa; si ningún embed se resuelve, cae al reproductor WebView anterior como respaldo.
-- **Favoritos locales** (SharedPreferences).
-- **Caché acotada**: imágenes/HTTP con tope (Coil/OkHttp) y el caché del WebView se limpia al salir del reproductor. Botón "Borrar caché" en Ajustes.
-- `endpoints.json` (versión 2) empaquetado + override descargable (botón "Actualizar endpoints"). El override solo se usa si su versión es >= a la empaquetada. Botón "Buscar actualización de la app" abre el último release de GitHub.
+## Features
+- **Home in the lamovie.org style**: sidebar navigation (Home, Movies, Series, Anime, Upcoming, Favorites), header with logo, search bar and Settings shortcut, hero slider with thumbnails, and section rows (Recently added movies, Recently added series, Updated series, Recently added anime, Upcoming). Each row paginates 21 items at a time as you scroll.
+- **Cards** with certification, languages, TMDB badge + rating, year, title and original title. Long-press (or the MENU key) toggles favorite.
+- **Movies / Series / Anime / Upcoming**: paginated grid (21 items per page).
+- **Search** (min. 3 characters, paginated).
+- **Detail screen** with poster, backdrop, original title, metadata (release date, genres, rating, votes, runtime, languages), overview, and seasons/episodes for series and anime.
+- **Native playback** with ExoPlayer/Media3 (HLS/MP4 at the highest available quality): a hidden WebView resolves the embed stream and ExoPlayer plays it fullscreen; if no embed can be resolved, it falls back to the previous WebView player.
+- **Local favorites** (SharedPreferences).
+- **Bounded cache**: Coil/OkHttp image and HTTP caches have size caps, and the WebView cache is cleared when leaving the player. "Clear cache" button in Settings.
+- Bundled `endpoints.json` (version 2) plus a downloadable override ("Update endpoints" button). The override is only used when its version is >= the bundled one. The "Check for app update" button opens the latest GitHub release.
 
-## Actualizaciones (repo configurado)
-`app/src/main/assets/endpoints.json` apunta a `LHesiquio/lamovietv`:
+## Updates (configured repository)
+`app/src/main/assets/endpoints.json` points to `LHesiquio/lamovietv`:
 - `endpoints_url`: `https://raw.githubusercontent.com/LHesiquio/lamovietv/main/app/src/main/assets/endpoints.json`
 - `releases_url`: `https://api.github.com/repos/LHesiquio/lamovietv/releases/latest`
 
-Si haces fork, cambia `LHesiquio/lamovietv` por tu `usuario/repo`.
+If you fork the project, replace `LHesiquio/lamovietv` with your own `user/repo`.
 
-## Build / probar
-Requiere JDK 17 + Android SDK (platform 34).
+## Build / test
+Requires JDK 17 + Android SDK (platform 34).
 
 ```bash
-# con Android Studio: abrir la carpeta y correr en un dispositivo/AVD Android TV
-# o con SDK instalado:
+# with Android Studio: open the folder and run on an Android TV device/AVD
+# or with the SDK installed:
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Para TV real: activar depuración por red/ADB en la TV y `adb connect <ip>:5555`.
+For a real TV: enable network debugging/ADB on the TV and run `adb connect <ip>:5555`.
 
-## Licencia
-El código de este proyecto se distribuye bajo la licencia **MIT** (ver [`LICENSE`](LICENSE)).
+## License
+The source code of this project is released under the **MIT License** (see [`LICENSE`](LICENSE)).
 
-La fuente **Work Sans** incluida en `app/src/main/res/font/` está bajo la **SIL Open Font License 1.1** (ver [`licenses/WorkSans-OFL.txt`](licenses/WorkSans-OFL.txt)).
+The **Work Sans** font bundled in `app/src/main/res/font/` is licensed under the **SIL Open Font License 1.1** (see [`licenses/WorkSans-OFL.txt`](licenses/WorkSans-OFL.txt)).
 
-### Aviso
-Proyecto personal/no oficial, sin relación ni respaldo de lamovie.org ni de los titulares de sus contenidos. El nombre, logotipo, catálogo, marcas y contenido mostrado pertenecen a sus respectivos dueños. La API usada no es pública/oficial; si cambian rutas, actualiza `endpoints.json` (o el override desde Ajustes). Los embeds son de terceros; la app intenta resolverlos automáticamente y usa el reproductor WebView como respaldo. `search` requiere >= 3 caracteres (limitación de la API).
+### Notice
+Unofficial personal project, not affiliated with or endorsed by lamovie.org or the owners of its content. The name, logo, catalog, trademarks and displayed content belong to their respective owners. The API used is not public/official; if routes change, update `endpoints.json` (or the override from Settings). Embeds are provided by third parties; the app tries to resolve them automatically and uses the WebView player as a fallback. `search` requires at least 3 characters (API limitation).
