@@ -211,9 +211,8 @@ class DetailActivity : AppCompatActivity() {
 
     private fun renderSeasons(container: LinearLayout, seasons: List<String>, selected: Int) {
         container.removeAllViews()
-        // seasons come as ["7","6",...]; show descending as given
-        for (s in seasons) {
-            val n = s.toIntOrNull() ?: continue
+        val ordered = seasons.mapNotNull { it.toIntOrNull() }.distinct().sorted()
+        for (n in ordered) {
             val b = AppCompatButton(this).apply {
                 text = "T$n"
                 textSize = 12f
