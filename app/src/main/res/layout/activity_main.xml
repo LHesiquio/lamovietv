@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="92dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/panel"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/tabHome"
+            style="@style/NavItem"
+            android:text="Inicio"
+            android:drawableTop="@drawable/ic_home" />
+
+        <TextView
+            android:id="@+id/tabMovies"
+            style="@style/NavItem"
+            android:text="Películas"
+            android:drawableTop="@drawable/ic_movie" />
+
+        <TextView
+            android:id="@+id/tabTv"
+            style="@style/NavItem"
+            android:text="Series"
+            android:drawableTop="@drawable/ic_tv" />
+
+        <TextView
+            android:id="@+id/tabAnime"
+            style="@style/NavItem"
+            android:text="Animes"
+            android:drawableTop="@drawable/ic_anime" />
+
+        <TextView
+            android:id="@+id/tabUpcoming"
+            style="@style/NavItem"
+            android:text="Próximamente"
+            android:drawableTop="@drawable/ic_calendar" />
+
+        <TextView
+            android:id="@+id/tabFavs"
+            style="@style/NavItem"
+            android:text="Favoritos"
+            android:drawableTop="@drawable/ic_heart" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@color/header"
+            android:paddingStart="20dp"
+            android:paddingEnd="18dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:focusable="false">
+
+                <ImageView
+                    android:layout_width="152dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/logo_lamovie"
+                    android:contentDescription="LaMovie" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:background="@drawable/logo_org_bg"
+                    android:text="ORG"
+                    android:textColor="#FFFFFF"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/search_pill_bg"
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_search"
+                    android:tint="@color/muted_dim"
+                    android:contentDescription="" />
+
+                <EditText
+                    android:id="@+id/searchInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:hint="buscar películas y series..."
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="@color/muted_dim"
+                    android:textSize="13sp"
+                    android:background="@drawable/search_input_bg"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:includeFontPadding="false"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnSearch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:text="Buscar"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:textAllCaps="false"
+                    android:includeFontPadding="false"
+                    android:gravity="center_vertical|center_horizontal"
+                    android:drawableStart="@drawable/ic_search_small"
+                    android:drawablePadding="5dp"
+                    android:drawableTint="#FFFFFF"
+                    android:background="@drawable/search_btn_bg"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="13dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:stateListAnimator="@null"
+                    android:focusable="true"
+                    android:clickable="true" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/btnSettings"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:padding="9dp"
+                android:src="@drawable/ic_settings"
+                android:tint="#FFFFFF"
+                android:background="@drawable/circle_dark_bg"
+                android:contentDescription="Ajustes"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:clickable="true" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/homeList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="16dp"
+                android:focusable="false" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                android:clipToPadding="false"
+                android:padding="12dp"
+                android:focusable="false" />
+
+            <FrameLayout
+                android:id="@+id/homeSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/bg"
+                android:clickable="true"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
+
+            <FrameLayout
+                android:id="@+id/gridSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/bg"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="16dp"
+                android:shadowColor="#CC000000"
+                android:shadowRadius="4"
+                android:shadowDy="1"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textColor="@color/muted"
+                android:textSize="12sp"
+                android:text="" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

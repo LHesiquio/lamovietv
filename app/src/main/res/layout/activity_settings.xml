@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg"
+    android:padding="28dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ajustes"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/endpointsVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/muted"
+        android:textSize="13sp"
+        android:layout_marginTop="12dp"
+        android:text="Versión endpoints: -" />
+
+    <TextView
+        android:id="@+id/cacheSize"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/muted"
+        android:textSize="13sp"
+        android:layout_marginTop="6dp"
+        android:text="Caché: -" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnUpdateEndpoints"
+        style="@style/SiteButton"
+        android:layout_marginTop="22dp"
+        android:text="Actualizar endpoints"
+        android:background="@drawable/btn_accent_bg"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="11dp"
+        android:paddingBottom="11dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnCheckAppUpdate"
+        style="@style/SiteButton"
+        android:layout_marginTop="12dp"
+        android:text="Buscar actualización de la app" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnClearCache"
+        style="@style/SiteButton"
+        android:layout_marginTop="12dp"
+        android:text="Borrar caché" />
+
+    <TextView
+        android:id="@+id/settingsStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#DCE1E6"
+        android:textSize="13sp"
+        android:layout_marginTop="20dp"
+        android:text="" />
+</LinearLayout>

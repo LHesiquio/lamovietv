@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "base": "https://lamovie.org",
+  "api": "/wp-api/v1",
+  "image_base": "https://lamovie.org/wp-content/uploads",
+  "tmdb_image": "https://image.tmdb.org/t/p/",
+  "search": "/search?q={q}&page={page}&postsPerPage={limit}",
+  "listing": "/listing/movies?postType={type}&orderBy={orderBy}&order=desc&postsPerPage={limit}&page={page}",
+  "upcoming": "/listing/up",
+  "sliders": "/sliders?page=1&postType=any&postsPerPage={limit}",
+  "detail_movie": "/single/movies?slug={slug}",
+  "episodes": "/single/episodes/list?_id={id}&season={season}",
+  "player_movie": "/player?postId={id}&type=movies",
+  "player_episode": "/player?postId={id}&type=episodes",
+  "types": [
+    "movies",
+    "tvshows",
+    "animes"
+  ],
+  "endpoints_url": "https://raw.githubusercontent.com/LHesiquio/lamovietv/main/app/src/main/assets/endpoints.json",
+  "releases_url": "https://api.github.com/repos/LHesiquio/lamovietv/releases/latest"
+}
