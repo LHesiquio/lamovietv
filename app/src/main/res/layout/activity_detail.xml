@@ -250,19 +250,38 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/seasonsContainer"
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:orientation="horizontal" />
+                    android:scrollbars="none">
 
-                <LinearLayout
-                    android:id="@+id/episodesList"
+                    <LinearLayout
+                        android:id="@+id/seasonsContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="vertical" />
+                    android:layout_height="224dp"
+                    android:layout_marginTop="8dp">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/episodesList"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:focusable="false" />
+
+                    <LinearLayout
+                        android:id="@+id/episodesSkeleton"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

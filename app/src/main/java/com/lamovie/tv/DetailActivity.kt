@@ -14,13 +14,20 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import kotlinx.coroutines.launch
 
 class DetailActivity : AppCompatActivity() {
     private lateinit var api: Api
     private lateinit var item: PostItem
-    private lateinit var episodesList: LinearLayout
+    private lateinit var episodesList: RecyclerView
+    private lateinit var episodesSkeleton: LinearLayout
+    private lateinit var episodesLabel: TextView
+    private lateinit var episodeAdapter: EpisodeAdapter
+    private var loadedEpisodes: List<EpisodeItem> = emptyList()
+    private var seasonsToken = 0
 
     private val dp get() = resources.displayMetrics.density
 
@@ -61,9 +68,23 @@ class DetailActivity : AppCompatActivity() {
         val btnPlay = findViewById<Button>(R.id.btnPlay)
         val bigPlay = findViewById<ImageView>(R.id.bigPlay)
         val episodesHeader = findViewById<View>(R.id.episodesHeader)
-        val episodesLabel = findViewById<TextView>(R.id.episodesLabel)
+        episodesLabel = findViewById(R.id.episodesLabel)
         val seasonsContainer = findViewById<LinearLayout>(R.id.seasonsContainer)
         episodesList = findViewById(R.id.episodesList)
+        episodesSkeleton = findViewById(R.id.episodesSkeleton)
+        episodesList.layoutManager = GridLayoutManager(this, 2)
+        episodesList.itemAnimator = null
+        episodesList.setHasFixedSize(true)
+        episodesList.setItemViewCacheSize(12)
+        episodeAdapter = EpisodeAdapter { ep ->
+            Watched.markWatched(this, ep.id)
+            episodeAdapter.refresh()
+            val idx = loadedEpisodes.indexOfFirst { it.id == ep.id }
+            if (idx >= 0) {
+                play(ep.id, "episodes", "T${ep.season}E${ep.episode} - ${item.title}", ep.id, loadedEpisodes, idx)
+            }
+        }
+        episodesList.adapter = episodeAdapter
 
         val isMovie = item.type == "movies" || item.type == "movie"
         if (isMovie) {
@@ -148,35 +169,44 @@ class DetailActivity : AppCompatActivity() {
         votes.text = parts.joinToString("  •  ")
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::episodeAdapter.isInitialized) episodeAdapter.refresh()
+    }
+
     private fun loadSeasons(container: LinearLayout, defaultSeason: Int) {
         if (!::episodesList.isInitialized) return
-        Skeleton.fillEpisodes(episodesList)
-        Skeleton.startAnim(episodesList)
+        val token = ++seasonsToken
+        episodesList.visibility = View.INVISIBLE
+        episodesSkeleton.visibility = View.VISIBLE
+        Skeleton.fillEpisodes(episodesSkeleton, 4)
+        Skeleton.startAnim(episodesSkeleton)
         lifecycleScope.launch {
             try {
                 val (seasons, eps) = api.episodes(item.id, defaultSeason)
-                Skeleton.stopAnim(episodesList)
+                if (token != seasonsToken) return@launch
                 renderSeasons(container, seasons, defaultSeason)
                 renderEpisodes(eps)
                 if (eps.isEmpty()) Toast.makeText(this@DetailActivity, "No hay episodios", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Skeleton.stopAnim(episodesList)
-                Toast.makeText(this@DetailActivity, "Error cargando episodios: ${e.message?.take(50)}", Toast.LENGTH_SHORT).show()
+                if (token == seasonsToken) {
+                    Toast.makeText(this@DetailActivity, "Error cargando episodios: ${e.message?.take(50)}", Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                if (token == seasonsToken) {
+                    Skeleton.stopAnim(episodesSkeleton)
+                    episodesSkeleton.visibility = View.GONE
+                    episodesList.visibility = View.VISIBLE
+                }
             }
         }
     }
 
     private fun renderEpisodes(eps: List<EpisodeItem>) {
-        episodesList.removeAllViews()
-        val inflater = LayoutInflater.from(this)
-        for ((idx, ep) in eps.withIndex()) {
-            val v = inflater.inflate(R.layout.item_episode, episodesList, false)
-            v.findViewById<TextView>(R.id.epTitle).text = "T${ep.season} E${ep.episode} - ${ep.title}"
-            v.setOnClickListener {
-                play(ep.id, "episodes", "T${ep.season}E${ep.episode} - ${item.title}", ep.id, eps, idx)
-            }
-            episodesList.addView(v)
-        }
+        loadedEpisodes = eps
+        episodesLabel.text = if (eps.isEmpty()) "EPISODIOS" else "EPISODIOS (${eps.size})"
+        episodeAdapter.submit(eps)
+        episodesList.scrollToPosition(0)
     }
 
     private fun renderSeasons(container: LinearLayout, seasons: List<String>, selected: Int) {

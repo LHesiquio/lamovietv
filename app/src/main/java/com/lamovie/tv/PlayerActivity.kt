@@ -278,6 +278,8 @@ class PlayerActivity : AppCompatActivity() {
         mediaType = type
         ended = false
         resumePosMs = loadResume(type, postId)
+        // any episode opened (clicked or auto-next) counts as watched
+        if (type != "movies" && type != "movie") Watched.markWatched(this, postId)
         loading.visibility = View.VISIBLE
         message.visibility = View.GONE
         lifecycleScope.launch {
