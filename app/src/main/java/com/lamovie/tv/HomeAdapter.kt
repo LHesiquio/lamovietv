@@ -220,7 +220,9 @@ class HomeAdapter(
         private var boundVersion = -1
 
         init {
-            row.layoutManager = LinearLayoutManager(v.context, RecyclerView.HORIZONTAL, false)
+            row.layoutManager = LinearLayoutManager(v.context, RecyclerView.HORIZONTAL, false).apply {
+                initialPrefetchItemCount = 4
+            }
             row.itemAnimator = null
             pool?.let { row.setRecycledViewPool(it) }
             row.addOnScrollListener(object : RecyclerView.OnScrollListener() {

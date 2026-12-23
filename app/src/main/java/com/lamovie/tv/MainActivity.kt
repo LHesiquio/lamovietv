@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
         )
         homeList.layoutManager = LinearLayoutManager(this)
         homeList.adapter = homeAdapter
+        homeList.itemAnimator = null
         homeList.setItemViewCacheSize(6)
 
         tabs["home"] = findViewById<TextView>(R.id.tabHome).also { it.setOnClickListener { switchMode("home") } }

@@ -173,9 +173,6 @@ class DetailActivity : AppCompatActivity() {
             val v = inflater.inflate(R.layout.item_episode, episodesList, false)
             v.findViewById<TextView>(R.id.epTitle).text = "T${ep.season} E${ep.episode} - ${ep.title}"
             v.setOnClickListener { play(item.id, "episodes", "T${ep.season}E${ep.episode} - ${item.title}", ep.id) }
-            v.setOnFocusChangeListener { view, focused ->
-                view.animate().scaleX(if (focused) 1.02f else 1f).scaleY(if (focused) 1.02f else 1f).setDuration(100).start()
-            }
             episodesList.addView(v)
         }
     }

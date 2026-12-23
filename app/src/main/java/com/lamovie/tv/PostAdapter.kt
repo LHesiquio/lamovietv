@@ -19,6 +19,7 @@ class PostAdapter(
     private var loadingMore = false
 
     fun submit(list: List<PostItem>) {
+        loadingMore = false
         items.clear()
         items.addAll(list)
         notifyDataSetChanged()
@@ -34,7 +35,7 @@ class PostAdapter(
     fun setLoadingMore(show: Boolean) {
         if (loadingMore == show) return
         loadingMore = show
-        notifyDataSetChanged()
+        if (show) notifyItemRangeInserted(items.size, 6) else notifyItemRangeRemoved(items.size, 6)
     }
 
     override fun getItemCount(): Int = items.size + if (loadingMore) 6 else 0
@@ -67,50 +68,11 @@ class PostAdapter(
         private val year: TextView = v.findViewById(R.id.year)
         private val playIcon: ImageView = v.findViewById(R.id.playIcon)
         private val more: TextView = v.findViewById(R.id.more)
+        private var item: PostItem? = null
+        private var fav = false
 
-        fun bind(item: PostItem) {
-            val ctx = itemView.context
-            val cfg = Config.load(ctx)
-            poster.load(Config.imageUrl(cfg, item.poster))
-            val hasYear = item.year.isNotBlank() && !item.title.contains("(${item.year})")
-            name.text = if (hasYear) "${item.title} (${item.year})" else item.title
-            sub.text = item.originalTitle
-            sub.visibility = if (item.originalTitle.isBlank()) View.GONE else View.VISIBLE
-
-            cert.text = item.certification
-            cert.visibility = if (item.certification.isBlank()) View.GONE else View.VISIBLE
-            val lang = Taxonomy.langShort(item.langIds)
-            langs.text = lang
-            langs.visibility = if (lang.isBlank()) View.GONE else View.VISIBLE
-
-            if (HomeAdapter.isValidRating(item.rating)) {
-                tmdbBadge.visibility = View.VISIBLE
-                rating.text = item.rating
-                rating.visibility = View.VISIBLE
-            } else {
-                tmdbBadge.visibility = View.GONE
-                rating.visibility = View.GONE
-            }
-            year.text = item.year
-            year.visibility = if (item.year.isBlank()) View.GONE else View.VISIBLE
-
-            playIcon.visibility = View.GONE
-            itemView.scaleX = 1f
-            itemView.scaleY = 1f
-
-            var fav = Favorites.isFav(ctx, item.id)
-            fun refreshFav() {
-                more.text = if (fav) "♥" else "⋮"
-                more.setTextColor(ContextCompat.getColor(ctx, if (fav) R.color.accent else R.color.muted))
-            }
-            fun toggleFav() {
-                fav = Favorites.toggle(ctx, item)
-                refreshFav()
-                Toast.makeText(ctx, if (fav) "Añadido a favoritos" else "Quitado de favoritos", Toast.LENGTH_SHORT).show()
-            }
-            refreshFav()
-
-            itemView.setOnClickListener { onClick(item) }
+        init {
+            itemView.setOnClickListener { item?.let(onClick) }
             itemView.setOnLongClickListener { toggleFav(); true }
             itemView.setOnKeyListener { _, keyCode, event ->
                 if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_MENU) {
@@ -118,10 +80,56 @@ class PostAdapter(
                     true
                 } else false
             }
-            itemView.setOnFocusChangeListener { view, focused ->
-                playIcon.visibility = if (focused) View.VISIBLE else View.GONE
-                view.animate().scaleX(if (focused) 1.03f else 1f).scaleY(if (focused) 1.03f else 1f).setDuration(100).start()
+            // alpha instead of visibility: no layout pass on every D-pad focus move
+            itemView.setOnFocusChangeListener { _, focused ->
+                playIcon.alpha = if (focused) 1f else 0f
             }
+        }
+
+        private fun show(v: View, visible: Boolean) {
+            val target = if (visible) View.VISIBLE else View.GONE
+            if (v.visibility != target) v.visibility = target
+        }
+
+        private fun refreshFav() {
+            val ctx = itemView.context
+            more.text = if (fav) "♥" else "⋮"
+            more.setTextColor(ContextCompat.getColor(ctx, if (fav) R.color.accent else R.color.muted))
+        }
+
+        private fun toggleFav() {
+            val current = item ?: return
+            fav = Favorites.toggle(itemView.context, current)
+            refreshFav()
+            Toast.makeText(itemView.context, if (fav) "Añadido a favoritos" else "Quitado de favoritos", Toast.LENGTH_SHORT).show()
+        }
+
+        fun bind(post: PostItem) {
+            item = post
+            val ctx = itemView.context
+            val url = Config.imageUrl(Config.load(ctx), post.poster)
+            poster.load(url)
+            val hasYear = post.year.isNotBlank() && !post.title.contains("(${post.year})")
+            name.text = if (hasYear) "${post.title} (${post.year})" else post.title
+            sub.text = post.originalTitle
+            show(sub, post.originalTitle.isNotBlank())
+
+            cert.text = post.certification
+            show(cert, post.certification.isNotBlank())
+            val lang = Taxonomy.langShort(post.langIds)
+            langs.text = lang
+            show(langs, lang.isNotBlank())
+
+            val hasRating = HomeAdapter.isValidRating(post.rating)
+            rating.text = post.rating
+            show(tmdbBadge, hasRating)
+            show(rating, hasRating)
+            year.text = post.year
+            show(year, post.year.isNotBlank())
+
+            playIcon.alpha = if (itemView.isFocused) 1f else 0f
+            fav = Favorites.isFav(ctx, post.id)
+            refreshFav()
         }
     }
 

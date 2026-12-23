@@ -5,6 +5,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
+import coil.size.Precision
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -22,7 +23,9 @@ class App : Application(), ImageLoaderFactory {
     override fun newImageLoader(): ImageLoader {
         return ImageLoader.Builder(this)
             .okHttpClient(http)
-            .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.10).build() }
+            .precision(Precision.INEXACT) // decode near view size, not full source
+            .bitmapFactoryMaxParallelism(2) // leave CPU headroom for UI/scrolling on TV boxes
+            .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.15).build() }
             .diskCache {
                 DiskCache.Builder()
                     .directory(File(cacheDir, "image_cache"))
