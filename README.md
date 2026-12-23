@@ -2,6 +2,12 @@
 
 Unofficial native Android TV app for browsing and streaming the lamovie.org catalog. No login/sign-up; favorites are stored locally.
 
+## Download
+- Latest release: https://github.com/LHesiquio/lamovietv/releases/latest
+- APK v1.0.0: https://github.com/LHesiquio/lamovietv/releases/download/v1.0.0/LaMovieTV-v1.0.0.apk
+
+Install on Android TV / Android 7.0+ (sideload; the release APK is debug-signed): open the downloaded APK on the device, or run `adb install -r LaMovieTV-v1.0.0.apk`.
+
 ## Features
 - **Home in the lamovie.org style**: sidebar navigation (Home, Movies, Series, Anime, Upcoming, Favorites), header with logo, search bar and Settings shortcut, hero slider with thumbnails, and section rows (Recently added movies, Recently added series, Updated series, Recently added anime, Upcoming). Each row paginates 21 items at a time as you scroll.
 - **Cards** with certification, languages, TMDB badge + rating, year, title and original title. Long-press (or the MENU key) toggles favorite.
